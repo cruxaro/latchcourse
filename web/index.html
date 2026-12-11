@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Edit RV32I assembly and compare five-stage CPU pipeline timing with a separate architectural interpreter.">
+  <title>Latchcourse · CPU pipeline lab</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the lab</a>
+  <header class="bar">
+    <div class="wrap bar-inner">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Latchcourse</a>
+      <span class="profile">RV32I subset</span>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <section class="hero">
+      <div><h1>CPU pipeline lab</h1><p>Run the same assembly on two pipelines. Compare timing and check the final state against a separate interpreter.</p></div>
+      <div class="run-controls">
+        <label for="preset">Program</label>
+        <select id="preset"><option value="custom" disabled>Custom program</option></select>
+        <button type="submit" class="primary" form="program">Run comparison</button>
+      </div>
+    </section>
+    <p id="notice" role="status" class="notice" hidden></p>
+    <div class="workspace">
+      <section class="panel editor" aria-labelledby="program-title">
+        <div class="panel-heading"><div><h2 id="program-title">Assembly</h2><p>Write an RV32I subset program.</p></div><span class="counter" id="instruction-count">0 words</span></div>
+        <form id="program">
+          <label for="source" class="visually-hidden">Assembly source</label>
+          <textarea id="source" rows="14" maxlength="16384" spellcheck="false" autocapitalize="none" autocomplete="off"></textarea>
+        </form>
+        <p id="source-error" role="alert" class="source-error" hidden></p>
+        <details class="decoding">
+          <summary>Decoded instructions</summary>
+          <div class="table-scroll code-table" tabindex="0">
+            <table><thead><tr><th scope="col">PC</th><th scope="col">Word</th><th scope="col">Fields</th></tr></thead><tbody id="decoded"></tbody></table>
+          </div>
+        </details>
+      </section>
+      <section class="panel comparison" aria-labelledby="comparison-title">
+        <div class="panel-heading"><div><h2 id="comparison-title">Architecture comparison</h2><p>Same code and initial state in both lanes.</p></div><span class="check" id="oracle-check">Checking</span></div>
+        <div class="configs">
+          <fieldset class="config config-a">
+            <legend>Pipeline A</legend>
+            <label for="forward-a">Data forwarding</label><select id="forward-a"><option value="true" selected>Enabled</option><option value="false">Disabled</option></select>
+            <label for="predictor-a">Branch predictor</label><select id="predictor-a"></select>
+            <div id="metrics-a" class="metrics"></div>
+          </fieldset>
+          <fieldset class="config config-b">
+            <legend>Pipeline B</legend>
+            <label for="forward-b">Data forwarding</label><select id="forward-b"><option value="true">Enabled</option><option value="false" selected>Disabled</option></select>
+            <label for="predictor-b">Branch predictor</label><select id="predictor-b"></select>
+            <div id="metrics-b" class="metrics"></div>
+          </fieldset>
+        </div>
+        <div class="summary">
+          <p id="summary-result"></p>
+          <p id="summary-stop"></p>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel timeline-panel" aria-labelledby="timeline-title">
+      <div class="panel-heading">
+        <div><h2 id="timeline-title">Cycle inspection</h2><p>Stage occupancy at cycle start. Events and registers reflect work completed during the cycle.</p></div>
+        <strong class="cycle-label" id="cycle-label">Cycle 0</strong>
+      </div>
+      <div class="timeline-controls">
+        <button id="first" aria-label="First cycle">First</button>
+        <button id="previous" aria-label="Previous cycle">−1</button>
+        <label for="cycle" class="visually-hidden">Cycle number</label>
+        <input id="cycle" type="range" min="0" max="0" value="0">
+        <button id="next" aria-label="Next cycle">+1</button>
+        <button id="last" aria-label="Last cycle">Last</button>
+        <button id="next-event" aria-label="Next hazard">Next hazard</button>
+      </div>
+      <div class="lanes">
+        <section class="lane lane-a" aria-labelledby="lane-a-title"><div class="lane-heading"><h3 id="lane-a-title">Pipeline A</h3><span id="lane-a-status"></span></div><div id="stages-a" class="stages" aria-label="Pipeline A stages"></div><ul class="events" id="events-a" aria-label="Pipeline A events"></ul></section>
+        <section class="lane lane-b" aria-labelledby="lane-b-title"><div class="lane-heading"><h3 id="lane-b-title">Pipeline B</h3><span id="lane-b-status"></span></div><div id="stages-b" class="stages" aria-label="Pipeline B stages"></div><ul class="events" id="events-b" aria-label="Pipeline B events"></ul></section>
+      </div>
+      <div id="stage-detail" class="stage-detail"><strong>Instruction details</strong><p>Select an occupied stage to inspect the instruction word, operands, and predicted address.</p></div>
+    </section>
+
+    <div class="state-grid">
+      <section class="panel" aria-labelledby="registers-title">
+        <div class="panel-heading"><div><h2 id="registers-title">Registers</h2><p>Signed values after the selected cycle.</p></div><label class="check-label"><input type="checkbox" id="all-registers"> All 32</label></div>
+        <div class="table-scroll" tabindex="0"><table><thead><tr><th scope="col">Register</th><th scope="col">Pipeline A</th><th scope="col">Pipeline B</th><th scope="col">Oracle final</th></tr></thead><tbody id="registers"></tbody></table></div>
+      </section>
+      <section class="panel" aria-labelledby="memory-title">
+        <div class="panel-heading"><div><h2 id="memory-title">Data memory</h2><p>Changed aligned words. Unsaved words read as zero.</p></div></div>
+        <div class="table-scroll" tabindex="0"><table><thead><tr><th scope="col">Address</th><th scope="col">Pipeline A</th><th scope="col">Pipeline B</th><th scope="col">Oracle final</th></tr></thead><tbody id="memory"></tbody></table></div>
+      </section>
+    </div>
+    <footer>Single-issue, five-stage educational model · Separate instruction and data memory</footer>
+  </main>
+</body>
+</html>
