@@ -18,7 +18,7 @@ Programs start at PC zero. Each instruction is four bytes, and registers and dat
 
 Writes to `x0` have no effect. Instruction words use the actual RV32I encodings. Branch and jump displacements are even in the encoding. A taken control transfer to an address that is not 4-byte aligned faults at the branch or jump. An aligned fetch outside the program faults at its target. Reaching the address immediately after the last word ends the program with no extra instruction.
 
-Data memory is a separate 1 KiB word-addressed region exposed at byte addresses 0 through 1023. Data access uses a 32-bit wrapped byte address. A misaligned word faults before range checking. Loads of unwritten words return zero. Stores become visible at retirement and are seen by a younger load reaching MEM that cycle. This teaching model stops on faults and has no privileged trap handler.
+Data memory is a separate 1 KiB region addressed by byte from 0 through 1023. Loads and stores access aligned words using 32-bit wrapped byte addresses. A misaligned word faults before range checking. Loads of unwritten words return zero. Stores become visible at retirement and are seen by a younger load reaching MEM that cycle. This teaching model stops on faults and has no privileged trap handler.
 
 ## What happens each cycle
 

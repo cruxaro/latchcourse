@@ -2,6 +2,10 @@
 
 Latchcourse is a local lab for comparing how two five-stage CPU pipelines execute the same RV32I subset program. Edit the assembly, change forwarding and branch prediction in each lane, and inspect the cycles where schedules diverge. A separate sequential interpreter checks the final registers, memory, stop reason, and every retired instruction.
 
+![Desktop workbench comparing two pipeline schedules at the first branch redirect](docs/desktop-lab.png)
+
+[View the narrow layout](docs/narrow-lab.png).
+
 ## Run locally
 
 Use Node.js 24 or newer. The app has no runtime package dependencies.
