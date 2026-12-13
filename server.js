@@ -22,6 +22,16 @@ export function startServer(port = 8089) {
       response.writeHead(404).end('Page not found.');
       return;
     }
+    let contents;
+    try {
+      contents = readFileSync(new URL(file[0], import.meta.url));
+    } catch {
+      response.writeHead(503, {
+        'Content-Type': 'text/plain; charset=utf-8',
+        'Cache-Control': 'no-store',
+      }).end('The Latchcourse installation is incomplete. Reinstall the full package and try again.');
+      return;
+    }
     response.writeHead(200, {
       'Content-Type': file[1],
       'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'",
@@ -30,7 +40,7 @@ export function startServer(port = 8089) {
       'Cache-Control': 'no-cache',
     });
     if (request.method === 'HEAD') response.end();
-    else response.end(readFileSync(new URL(file[0], import.meta.url)));
+    else response.end(contents);
   });
   return server.listen(port, '127.0.0.1');
 }
