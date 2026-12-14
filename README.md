@@ -10,10 +10,9 @@ Latchcourse is a local lab for comparing how two five-stage CPU pipelines execut
 
 Use Node.js 24 or newer. The app has no runtime package dependencies.
 
-Sign in to GitHub CLI with an account that has access to the private repository.
 
 ```sh
-gh repo clone cruxaro/latchcourse
+git clone https://github.com/cruxaro/latchcourse.git
 cd latchcourse
 npm start
 ```
